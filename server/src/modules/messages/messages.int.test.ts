@@ -185,7 +185,7 @@ describe('message:send (FR-CHAT-002)', () => {
   it('TC-DB-005 bất biến messages: SYSTEM có contentEnc, TEXT chưa thu hồi không body, có cả contentEnc và ciphertext → lỗi', async () => {
     const base = { conversationId: new Types.ObjectId(), senderId: new Types.ObjectId(), createdAt: new Date() };
     const enc = { v: 1, keyId: 'ktest1', iv: 'AAAAAAAAAAAAAAAA', ct: 'AA==', tag: 'AAAAAAAAAAAAAAAAAAAAAA==' };
-    const sys = { kind: 'GROUP_CREATED', actorId: base.senderId };
+    const sys = { kind: 'GROUP_CREATED' as const, actorId: base.senderId };
     await expect(MessageModel.create({ ...base, type: 'SYSTEM', system: sys, contentEnc: enc })).rejects.toThrow();
     await expect(MessageModel.create({ ...base, type: 'TEXT', clientMessageId: randomUUID() })).rejects.toThrow();
     const envelope = {

@@ -92,28 +92,23 @@ interface MessageShape {
   deletedAt: Date | null;
 }
 
-messageSchema.pre('validate', function (this: MessageShape, next) {
+messageSchema.pre('validate', function (this: MessageShape) {
   const isSystem = this.type === MessageType.SYSTEM;
   if (isSystem) {
     if (!this.system || this.contentEnc || this.ciphertext || this.clientMessageId) {
-      next(new Error('SYSTEM message chỉ có trường system'));
-      return;
+      throw new Error('SYSTEM message chỉ có trường system');
     }
   } else {
     if (!this.clientMessageId || this.system) {
-      next(new Error('TEXT cần clientMessageId, không có system'));
-      return;
+      throw new Error('TEXT cần clientMessageId, không có system');
     }
     if (this.contentEnc && this.ciphertext) {
-      next(new Error('Không được có cả contentEnc và ciphertext'));
-      return;
+      throw new Error('Không được có cả contentEnc và ciphertext');
     }
     if (!this.deletedAt && !this.contentEnc && !this.ciphertext) {
-      next(new Error('TEXT chưa thu hồi cần contentEnc hoặc ciphertext'));
-      return;
+      throw new Error('TEXT chưa thu hồi cần contentEnc hoặc ciphertext');
     }
   }
-  next();
 });
 
 messageSchema.index({ conversationId: 1, createdAt: -1, _id: -1 }, { name: 'conv_created_id' });
