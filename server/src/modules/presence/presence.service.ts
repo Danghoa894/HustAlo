@@ -20,8 +20,7 @@ import type { Logger } from 'pino';
 import type { Emitter } from '../../realtime/emitter';
 import { presenceNoLastSeenRoom, presenceRoom } from '../../realtime/rooms';
 import type { PresenceRepository } from './presence.repository';
-
-const SWEEP_BATCH = 200;
+import { createPresenceSweeper } from './presence.sweeper';
 
 export interface PresenceUsersPort {
   getPrivacy(ids: string[]): Promise<Map<string, { showLastSeen: boolean; lastSeenAt: Date | null }>>;
@@ -98,15 +97,15 @@ export function createPresenceService(deps: PresenceDeps) {
     publish(userId, PresenceStatus.OFFLINE, at.toISOString(), shows);
   }
 
-  async function sweep(): Promise<void> {
-    const t = now();
-    const pending = await repo.claimOfflinePending(t, SWEEP_BATCH);
-    // offline-pending có score = lúc ngắt + grace → lúc ngắt ≈ now - grace (AC-061).
-    for (const userId of pending) await goOffline(userId, new Date(t - timing.graceMs));
-    const expired = await repo.claimExpiredLeases(t, SWEEP_BATCH);
-    // presence:users có score = hạn lease → lần gia hạn cuối ≈ now - lease (EC-PRES-003, instance chết).
-    for (const userId of expired) await goOffline(userId, new Date(t - timing.leaseMs));
-  }
+  const sweeper = createPresenceSweeper({
+    repo,
+    onOffline: goOffline,
+    graceMs: timing.graceMs,
+    leaseMs: timing.leaseMs,
+    sweepMs: timing.sweepMs,
+    now,
+    logger,
+  });
 
   async function heartbeat(): Promise<void> {
     for (const [connId, userId] of local) await touch(userId, connId);
@@ -167,16 +166,17 @@ export function createPresenceService(deps: PresenceDeps) {
     /** Chạy heartbeat + sweeper (main.ts / test). */
     start(): void {
       timers.push(setInterval(safe('heartbeat', heartbeat), timing.heartbeatMs));
-      timers.push(setInterval(safe('sweep', sweep), timing.sweepMs));
+      sweeper.start();
     },
 
     stop(): void {
       for (const t of timers.splice(0)) clearInterval(t);
+      sweeper.stop();
     },
 
     /** Test: chạy ngay một vòng. */
     runHeartbeat: heartbeat,
-    runSweep: sweep,
+    runSweep: sweeper.runOnce,
   };
 }
 
