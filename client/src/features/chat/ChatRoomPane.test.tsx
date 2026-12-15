@@ -8,7 +8,7 @@ import { useAuthStore } from '../../stores/auth.store';
 import { useSocketStore } from '../../stores/socket.store';
 import { errorResponse, jsonResponse, userMe } from '../../test/fixtures';
 import type { FakeSocket } from '../../test/fake-socket';
-import { currentPath, renderPage, ROUTER_FUTURE } from '../../test/render';
+import { currentPath, renderPage } from '../../test/render';
 
 const fake = vi.hoisted(() => ({ socket: null as unknown as FakeSocket }));
 vi.mock('../../lib/socket/socket', async () => {
@@ -120,7 +120,7 @@ describe('useConversationEvents', () => {
     client.setQueryData(['conversations'], { pages: [{ items: [summary], nextCursor: null }], pageParams: [null] });
     render(
       <QueryClientProvider client={client}>
-        <MemoryRouter future={ROUTER_FUTURE}>
+        <MemoryRouter>
           <Routes>
             <Route path="*" element={<Probe />} />
           </Routes>

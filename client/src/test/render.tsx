@@ -15,7 +15,7 @@ export function renderPage(element: ReactElement, opts: { path: string; at?: str
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const result = render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[opts.at ?? opts.path]} future={ROUTER_FUTURE}>
+      <MemoryRouter initialEntries={[opts.at ?? opts.path]}>
         <Routes>
           <Route path={opts.path} element={element} />
           <Route path="*" element={<Where />} />

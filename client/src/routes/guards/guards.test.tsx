@@ -5,7 +5,6 @@ import { vi as t } from '../../i18n/vi';
 import { resetRefreshStateForTest } from '../../lib/api/refresh';
 import { useAuthStore } from '../../stores/auth.store';
 import { authResponse, errorResponse, jsonResponse } from '../../test/fixtures';
-import { ROUTER_FUTURE } from '../../test/render';
 import { RedirectIfAuthed } from './RedirectIfAuthed';
 import { RequireAuth } from './RequireAuth';
 import { safeNext } from './safe-next';
@@ -17,7 +16,7 @@ function Where() {
 
 function renderAt(path: string) {
   render(
-    <MemoryRouter initialEntries={[path]} future={ROUTER_FUTURE}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route
           path="/login"

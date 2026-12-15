@@ -25,7 +25,7 @@ function Probe() {
 
 function mount(path = '/chats') {
   return render(
-    <MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="*" element={<Probe />} />
       </Routes>
