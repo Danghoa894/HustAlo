@@ -139,6 +139,7 @@ export const messagesRepository = {
     const res = await MessageModel.updateOne(
       { _id: id, senderId: oid(senderId), type: 'TEXT', createdAt: { $gte: since } },
       [{ $set: { deletedAt: { $ifNull: ['$deletedAt', now] }, contentEnc: null, ciphertext: null } }],
+      { updatePipeline: true },
     ).exec();
     return res.matchedCount === 1;
   },
@@ -194,9 +195,11 @@ export const messagesRepository = {
     const now = new Date();
     const set =
       field === 'readAt' ? { readAt: now, deliveredAt: { $ifNull: ['$deliveredAt', now] } } : { deliveredAt: now };
-    await MessageReceiptModel.updateMany({ ...filter, messageId: { $in: rows.map((r) => r.messageId) } }, [
-      { $set: set },
-    ]).exec();
+    await MessageReceiptModel.updateMany(
+      { ...filter, messageId: { $in: rows.map((r) => r.messageId) } },
+      [{ $set: set }],
+      { updatePipeline: true },
+    ).exec();
     return rows;
   },
 

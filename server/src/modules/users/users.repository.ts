@@ -53,7 +53,10 @@ export const usersRepository = {
   setStatus: (id: string, status: UserStatus) => UserModel.updateOne({ _id: id }, { $set: { status } }).exec(),
 
   updateProfile: (id: string, set: Record<string, unknown>) =>
-    UserModel.findByIdAndUpdate(id, { $set: set }, { new: true }).select(PUBLIC_FIELDS).lean<UserRecord>().exec(),
+    UserModel.findByIdAndUpdate(id, { $set: set }, { returnDocument: 'after' })
+      .select(PUBLIC_FIELDS)
+      .lean<UserRecord>()
+      .exec(),
 
   exists: async (id: string) => (await UserModel.exists({ _id: id })) !== null,
 
