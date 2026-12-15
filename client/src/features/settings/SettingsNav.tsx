@@ -23,7 +23,7 @@ export function SettingsNav() {
   const finish = () => {
     useAuthStore.getState().signOut();
     queryClient.clear();
-    navigate('/login', { replace: true });
+    void navigate('/login', { replace: true });
   };
 
   const logout = useMutation({

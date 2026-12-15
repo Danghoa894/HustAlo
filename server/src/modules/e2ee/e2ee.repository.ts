@@ -124,7 +124,7 @@ export const e2eeRepository = {
     OneTimePreKeyModel.findOneAndUpdate(
       { userId, deviceId, consumedAt: null },
       { $set: { consumedAt: new Date(), consumedBy: oid(consumer) } },
-      { sort: { keyId: 1 }, new: true, projection: { _id: 0, keyId: 1, publicKey: 1 } },
+      { sort: { keyId: 1 }, returnDocument: 'after', projection: { _id: 0, keyId: 1, publicKey: 1 } },
     )
       .lean<OneTimePreKey>()
       .exec(),

@@ -38,7 +38,7 @@ export function CreateGroupDialog({ onClose }: { onClose: () => void }) {
       }
       await syncConversation(queryClient, conversation);
       onClose();
-      navigate(`/chats/${conversation.id}`);
+      void navigate(`/chats/${conversation.id}`);
     },
     onError: (err) => {
       setError(err instanceof ApiError && err.code === 'CONVERSATION_FULL' ? vi.groups.full : formErrorMessage(err));

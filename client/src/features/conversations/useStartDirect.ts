@@ -25,7 +25,7 @@ export function useStartPair(
       queryClient.setQueryData(conversationKeys.one(conversation.id), conversation);
       await queryClient.invalidateQueries({ queryKey: conversationKeys.list });
       onDone?.();
-      navigate(`/chats/${conversation.id}`);
+      void navigate(`/chats/${conversation.id}`);
     },
     onError: (err) => {
       const code = err instanceof ApiError ? err.code : null;

@@ -61,7 +61,7 @@ export function useSessionLifecycle(): void {
       if (reason === 'LOGOUT') {
         useAuthStore.getState().signOut();
         queryClient.clear();
-        navigate('/login', { replace: true });
+        void navigate('/login', { replace: true });
         return;
       }
       useAuthStore.getState().endSession(reason);

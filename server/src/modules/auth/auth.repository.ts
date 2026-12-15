@@ -63,12 +63,12 @@ export function createAuthRepository(redis: RedisHandle) {
 
     /** familyId còn hoạt động của user (lọc theo device / loại trừ một family). Index user_device_active. */
     activeFamilyIds: async (filter: { userId: Types.ObjectId; deviceId?: string; exceptFamilyId?: Types.ObjectId }) =>
-      (await RefreshSessionModel.distinct('familyId', {
+      RefreshSessionModel.distinct('familyId', {
         userId: filter.userId,
         ...(filter.deviceId === undefined ? {} : { deviceId: filter.deviceId }),
         ...(filter.exceptFamilyId === undefined ? {} : { familyId: { $ne: filter.exceptFamilyId } }),
         revokedAt: null,
-      }).exec()) as Types.ObjectId[],
+      }).exec(),
 
     /** userAgent của thế hệ mới nhất theo (userId, deviceId) — Device.userAgent (DB §2.9); không có phiên → ''. */
     latestUserAgent: async (userId: Types.ObjectId, deviceId: string) =>

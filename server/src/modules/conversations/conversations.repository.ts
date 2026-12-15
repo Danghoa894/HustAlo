@@ -59,7 +59,7 @@ export const conversationsRepository = {
     const res = (await ConversationModel.findOneAndUpdate(
       { type, directKey },
       { $setOnInsert: { type, directKey, createdBy: oid(createdBy), memberCount: 2, lastMessageAt: new Date() } },
-      { upsert: true, new: true, includeResultMetadata: true, lean: true },
+      { upsert: true, returnDocument: 'after', includeResultMetadata: true, lean: true },
     ).exec()) as unknown as { value: ConversationRecord | null; lastErrorObject?: { upserted?: unknown } };
     const conv = res.value;
     if (!conv) throw new Error('upsertPair không trả về hội thoại');

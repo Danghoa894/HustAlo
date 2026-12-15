@@ -11,7 +11,7 @@ function Where() {
 
 function mount() {
   render(
-    <MemoryRouter initialEntries={['/chats']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter initialEntries={['/chats']}>
       <SessionModal />
       <Routes>
         <Route path="*" element={<Where />} />

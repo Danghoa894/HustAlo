@@ -257,7 +257,8 @@ describe('FR-E2EE-002 cấp prekey bundle', () => {
     const issued = [...first, ...second].map((b) => `${b.deviceId}:${String(b.oneTimePreKey?.keyId)}`);
     expect(new Set(issued).size).toBe(4);
     for (const b of first) {
-      const doc = await OneTimePreKeyModel.findOne({ deviceId: b.deviceId, keyId: b.oneTimePreKey?.keyId }).lean<{
+      if (!b.oneTimePreKey) throw new Error('expected oneTimePreKey');
+      const doc = await OneTimePreKeyModel.findOne({ deviceId: b.deviceId, keyId: b.oneTimePreKey.keyId }).lean<{
         consumedAt: Date | null;
         consumedBy: Types.ObjectId | null;
       }>();

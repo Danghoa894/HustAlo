@@ -59,7 +59,7 @@ describe('ensureIndexes', () => {
   });
 
   it('TC-DB-001 syncIndexes xóa index lạ không khai báo trong schema', async () => {
-    await FixtureModel.collection.createIndex({ clientId: 1 }, { name: 'stray_index' });
+    await FixtureModel.collection.createIndex({ clientId: 1 }, { name: 'stray_index' }, {});
     await ensureIndexes([FixtureModel]);
     expect((await listIndexes()).map((i) => i.name)).not.toContain('stray_index');
   });

@@ -16,7 +16,7 @@ export function useCompleteAuth(): (res: AuthResponse) => void {
     (res: AuthResponse) => {
       useAuthStore.getState().setSession(res);
       queryClient.setQueryData(ME_QUERY_KEY, res.user);
-      navigate(safeNext(params.get('next')) ?? DEFAULT_AUTHED_PATH, { replace: true });
+      void navigate(safeNext(params.get('next')) ?? DEFAULT_AUTHED_PATH, { replace: true });
     },
     [navigate, params, queryClient],
   );
