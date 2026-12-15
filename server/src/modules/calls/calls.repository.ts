@@ -69,9 +69,11 @@ export const callsRepository = {
   /** Chuyển trạng thái không terminal (§8.1: status ∉ terminal, version mới hơn). `connectedAt` chỉ set lần đầu. */
   async update(id: Types.ObjectId | string, u: CallUpdate) {
     const { connectedAt, ...rest } = u;
-    const res = await CallHistoryModel.updateOne({ _id: id, status: { $nin: TERMINAL }, version: { $lt: u.version } }, [
-      { $set: { ...rest, ...(connectedAt ? { connectedAt: { $ifNull: ['$connectedAt', connectedAt] } } : {}) } },
-    ]);
+    const res = await CallHistoryModel.updateOne(
+      { _id: id, status: { $nin: TERMINAL }, version: { $lt: u.version } },
+      [{ $set: { ...rest, ...(connectedAt ? { connectedAt: { $ifNull: ['$connectedAt', connectedAt] } } : {}) } }],
+      { updatePipeline: true },
+    );
     return { changed: res.modifiedCount === 1 };
   },
 
@@ -104,7 +106,7 @@ export const callsRepository = {
           },
         },
       ],
-      { new: true },
+      { returnDocument: 'after', updatePipeline: true },
     ).lean<CallHistoryRecord>();
     if (res) return { record: res, changed: true };
     const current = await CallHistoryModel.findById(callId).lean<CallHistoryRecord>();
