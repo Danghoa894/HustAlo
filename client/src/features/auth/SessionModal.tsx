@@ -18,7 +18,7 @@ export function SessionModal() {
     useAuthStore.getState().clearSession();
     useAuthStore.getState().dismissSessionEnded();
     queryClient.clear();
-    navigate('/login', { replace: true });
+    void navigate('/login', { replace: true });
   };
 
   return (

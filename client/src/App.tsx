@@ -6,7 +6,7 @@ import { RouterProvider } from 'react-router-dom';
 import { ToastViewport } from './components/ui/Toast';
 import { queryClient } from './lib/api/queryClient';
 import { installTokenRefresher } from './lib/api/refresh';
-import { ROUTER_PROVIDER_FUTURE, createAppRouter } from './routes/router';
+import { createAppRouter } from './routes/router';
 
 // REST trả TOKEN_EXPIRED → refresh một lần (http.ts); refresh lỗi → SessionModal (D-19, ui_ux_spec.md §3.9).
 installTokenRefresher();
@@ -47,7 +47,7 @@ export function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} future={ROUTER_PROVIDER_FUTURE} />
+        <RouterProvider router={router} />
         <ToastViewport />
       </QueryClientProvider>
     </ThemeProvider>

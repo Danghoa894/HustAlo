@@ -33,7 +33,7 @@ export function useLeaveGroup(conversation: Conversation): { requestLeave: () =>
       setStep('idle');
       void dropFromList(queryClient, conversation.id);
       queryClient.removeQueries({ queryKey: conversationKeys.one(conversation.id) });
-      navigate('/chats', { replace: true });
+      void navigate('/chats', { replace: true });
     },
     onError: (err) => {
       setStep('idle');

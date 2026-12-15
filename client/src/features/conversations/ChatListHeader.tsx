@@ -25,7 +25,7 @@ export function ChatListHeader({ onNewChat }: { onNewChat: () => void }) {
         label={vi.conversations.settings}
         icon={<Settings size={20} aria-hidden="true" />}
         onClick={() => {
-          navigate('/settings');
+          void navigate('/settings');
         }}
       />
     </header>

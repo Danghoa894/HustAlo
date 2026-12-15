@@ -84,10 +84,10 @@ export function useCallController(): void {
           }
         : {}),
       navigate: (to) => {
-        navigate(to, { state: { backgroundLocation: window.location.pathname } });
+        void navigate(to, { state: { backgroundLocation: window.location.pathname } });
       },
       closeOverlay: () => {
-        if (window.location.pathname.startsWith('/call/')) navigate(-1);
+        if (window.location.pathname.startsWith('/call/')) void navigate(-1);
       },
       toast: (tone, text) => {
         useUiStore.getState().pushToast(tone, text);

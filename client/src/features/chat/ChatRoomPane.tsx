@@ -73,7 +73,7 @@ function Room({ id }: { id: string }) {
     const onRemoved = (p: { conversationId: string; userId: string; reason: 'REMOVED' | 'LEFT' }) => {
       if (p.conversationId !== id || p.userId !== meId) return;
       if (p.reason === 'REMOVED') setRemovedFrom(title);
-      else navigate('/chats', { replace: true });
+      else void navigate('/chats', { replace: true });
     };
     socket.on(EVENTS.CONVERSATION_MEMBER_REMOVED, onRemoved);
     return () => {
@@ -87,12 +87,12 @@ function Room({ id }: { id: string }) {
         open
         title={vi.chat.removedFromGroup(removedFrom)}
         onClose={() => {
-          navigate('/chats', { replace: true });
+          void navigate('/chats', { replace: true });
         }}
         footer={
           <Button
             onClick={() => {
-              navigate('/chats', { replace: true });
+              void navigate('/chats', { replace: true });
             }}
           >
             {vi.common.close}
