@@ -91,6 +91,7 @@ export function startE2eeRuntime({ meId, openStore = openSignalStore }: E2eeRunt
   });
   const runtime: Runtime = { userId: meId, crypto, keys };
   current = runtime;
+  useE2eeStore.getState().bump();
 
   const onLow = (p: { deviceId: string; remaining: number }) => {
     if (p.deviceId !== deviceId) return;
