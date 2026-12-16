@@ -25,10 +25,12 @@ export interface SecretSession {
   setVerified: (address: string, verified: boolean) => Promise<void>;
 }
 
-const refreshedThisLoad = new Set<string>();
+const refreshedByCrypto = new WeakMap<SecretCrypto, Set<string>>();
 
 /** SecretCrypto của phiên (null tới khi store mở xong / không có IndexedDB). */
 export function useSecretCrypto(): SecretCrypto | null {
+  const device = useE2eeStore((s) => s.device);
+  const revision = useE2eeStore((s) => s.revision);
   const [crypto, setCrypto] = useState<SecretCrypto | null>(null);
   useEffect(() => {
     let alive = true;
@@ -38,7 +40,7 @@ export function useSecretCrypto(): SecretCrypto | null {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [device, revision]);
   return crypto;
 }
 
@@ -57,15 +59,22 @@ export function useSecretSession(conversation: Conversation | undefined, meId: s
   const [snap, setSnap] = useState<Snapshot>({ status: 'SETTING_UP', peerDevices: [], changed: [] });
 
   useEffect(() => {
-    if (!crypto || !peerId || refreshedThisLoad.has(conversationId)) return;
-    refreshedThisLoad.add(conversationId);
+    if (!crypto || !peerId) return;
+    let seen = refreshedByCrypto.get(crypto);
+    if (!seen) {
+      seen = new Set<string>();
+      refreshedByCrypto.set(crypto, seen);
+    }
+    if (seen.has(conversationId)) return;
+    seen.add(conversationId);
+    const currentSeen = seen;
     crypto
       .checkIdentities(peerId)
       .then(() => {
         useE2eeStore.getState().bump();
       })
       .catch(() => {
-        refreshedThisLoad.delete(conversationId);
+        currentSeen.delete(conversationId);
       });
   }, [crypto, peerId, conversationId]);
 
